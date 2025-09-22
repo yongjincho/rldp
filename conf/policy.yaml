@@ -5,14 +5,15 @@ n_obs_steps: 2
 horizon: 16
 n_action_steps: 8
 
-# Architecture / modeling.
-# Vision backbone.
-vision_backbone: "resnet18"
-crop_shape: [84, 84]
-crop_is_random: true
-pretrained_backbone_weights: null
-use_group_norm: true
-spatial_softmax_num_keypoints: 32
+rgb_encoder:
+  _target_: rldp.encoder.RgbEncoder
+  vision_backbone: "resnet18"
+  pretrained_backbone_weights:
+    _target_: hydra.utils.get_object
+    path: torchvision.models.resnet.ResNet18_Weights.IMAGENET1K_V1
+  image_shape: [3, 224, 224]
+  spatial_softmax_num_keypoints: 32
+
 use_separate_rgb_encoder_per_camera: false
 
 diffusion:
