@@ -1,20 +1,20 @@
 _target_: rldp.policy.DiffusionPolicy
 
+defaults:
+  - vision: resnet18_pretrained
+  - _self_
+
 # Inputs / output structure.
 n_obs_steps: 2
 horizon: 16
 n_action_steps: 8
 
-rgb_encoder:
-  _target_: rldp.vision.RgbEncoder
-  vision_backbone: "resnet18"
-  pretrained_backbone_weights:
-    _target_: hydra.utils.get_object
-    path: torchvision.models.resnet.ResNet18_Weights.IMAGENET1K_V1
-  image_shape: [3, 224, 224]
-  spatial_softmax_num_keypoints: 32
-
-use_separate_rgb_encoder_per_camera: false
+encoder:
+  _target_: rldp.encoder.ObservationEncoder
+  vision_encoders:
+    - ${vision}
+    - ${vision}
+    - ${vision}
 
 diffusion:
   _target_: rldp.policy.DiffusionModel

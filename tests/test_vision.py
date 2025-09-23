@@ -8,18 +8,13 @@ from rldp.vision import RgbEncoder
 
 
 @pytest.fixture
-def image_shape():
-    return (3, 84, 84)
-
-
-@pytest.fixture
-def image_sample():
-    return torch.randn(1, 3, 84, 84)
-
-
-@pytest.fixture
 def spatial_softmax_num_keypoints():
     return 8
+
+
+@pytest.fixture
+def image_sample(image_shape):
+    return torch.randn(1, *image_shape)
 
 
 @pytest.fixture
@@ -44,9 +39,9 @@ def pretrained_rgb_encoder(image_shape, spatial_softmax_num_keypoints):
     )
 
 
-def test_create_rgb_encoder_with_config():
-    cfg = OmegaConf.load("conf/policy.yaml")
-    instantiate(cfg.rgb_encoder)
+def test_create_resnet18_pretrained_with_config():
+    cfg = OmegaConf.load("conf/vision/resnet18_pretrained.yaml")
+    instantiate(cfg)
 
 
 def test_forward_rgb_encoder(rgb_encoder, image_sample, spatial_softmax_num_keypoints):
