@@ -150,10 +150,7 @@ class ConditionalUnet1d(nn.Module):
 
         # In channels / out channels for each downsampling block in the Unet's encoder. For the decoder, we
         # just reverse these.
-        in_out = [
-            (action_dim, down_dims[0]),
-            *pairwise(down_dims[:-1], down_dims[1:]),
-        ]
+        in_out = list(pairwise([action_dim, *down_dims]))
 
         # Unet encoder.
         common_res_block_kwargs = {

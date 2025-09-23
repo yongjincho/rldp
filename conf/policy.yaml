@@ -6,7 +6,7 @@ horizon: 16
 n_action_steps: 8
 
 rgb_encoder:
-  _target_: rldp.encoder.RgbEncoder
+  _target_: rldp.vision.RgbEncoder
   vision_backbone: "resnet18"
   pretrained_backbone_weights:
     _target_: hydra.utils.get_object
