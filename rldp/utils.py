@@ -57,3 +57,35 @@ def populate_queues(
             # add latest observation to the queue
             queues[key].append(batch[key])
     return queues
+
+
+def make_delta_timestamps(
+    delta_indices_map: dict[str, list],
+    fps: int,
+) -> dict[str, list] | None:
+    """Resolves delta_timestamps by reading from the 'delta_indices' map.
+
+    Args:
+        delta_indices_map (dict[str, list]): A dictionary of delta_indices, e.g.:
+            {
+                "observation.state": [-1, 0]
+                "action": [0, 1, 2]
+            }
+        fps (int): The fps of the dataset.
+
+    Returns:
+        dict[str, list] | None: A dictionary of delta_timestamps, e.g.:
+            {
+                "observation.state": [-0.04, -0.02, 0]
+                "action": [-0.02, 0, 0.02]
+            }
+            returns `None` if the resulting dict is empty.
+    """
+    delta_timestamps = {}
+    for key, delta_indices in delta_indices_map.items():
+        delta_timestamps[key] = [i / fps for i in delta_indices]
+
+    if len(delta_timestamps) == 0:
+        delta_timestamps = None
+
+    return delta_timestamps

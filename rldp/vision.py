@@ -94,6 +94,7 @@ class RgbEncoder(nn.Module):
         vision_backbone: str,
         pretrained_backbone_weights: WeightsEnum | None,
         image_shape: tuple[int, int, int],
+        feature_dim: int,
         spatial_softmax_num_keypoints: int,
         use_group_norm: bool = False,
         crop_shape: tuple[int, int] | None = None,
@@ -111,6 +112,8 @@ class RgbEncoder(nn.Module):
                 self.maybe_random_crop = self.center_crop
         else:
             self.do_crop = False
+
+        self.feature_dim = feature_dim
 
         # Set up backbone.
         backbone_model = getattr(torchvision.models, vision_backbone)(

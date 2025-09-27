@@ -8,7 +8,7 @@ from rldp.constants import OBS_IMAGES, OBS_STATE
 class ObservationEncoder(nn.Module):
     def __init__(self, vision_encoders: list[nn.Module]):
         super().__init__()
-        self.vision_encoders = vision_encoders
+        self.vision_encoders = torch.nn.ModuleList(vision_encoders)
 
     def forward(self, batch: dict[str, Tensor]) -> Tensor:
         """Encode image features and concatenate them all together along with the state vector."""

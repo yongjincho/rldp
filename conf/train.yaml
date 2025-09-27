@@ -8,7 +8,8 @@ defaults:
 n_obs_steps: 2
 n_action_steps: 8
 image_shape: [3, 96, 96]
-action_dim: 14
+action_dim: 2
+fps: 10
 
 policy:
   _target_: rldp.policy.DiffusionPolicy
@@ -29,13 +30,13 @@ policy:
       action:
         _target_: hydra.utils.get_class
         path: rldp.normalizer.MinMaxNormalizer
-    stats: ${stats}
+    stats:
+      _target_: omegaconf.OmegaConf.to_container
+      cfg: ${stats}
 
   encoder:
     _target_: rldp.encoder.ObservationEncoder
     vision_encoders:
-      - ${vision}
-      - ${vision}
       - ${vision}
 
   diffusion:
@@ -45,7 +46,7 @@ policy:
       _target_: rldp.unet.ConditionalUnet1d
 
       action_dim: ${action_dim}
-      global_cond_dim: 128
+      global_cond_dim: 132  # (state_dim + vision.feature_dim) * n_obs_steps
       down_dims: [512, 1024, 2048]
       diffusion_step_embed_dim: 128
 
@@ -60,7 +61,6 @@ policy:
     num_inference_steps: null
     prediction_type: "epsilon"
 
-# Training presets
 optimizer:
   _target_: torch.optim.Adam
   lr: 1e-4
@@ -71,6 +71,26 @@ optimizer:
 scheduler:
   _target_: diffusers.optimization.get_scheduler
   name: "cosine"
-  num_training_steps: 1000
-  optimizer: ${optimizer}
-  warmup_steps: 500
+  num_training_steps: ${trainer.max_steps}
+  num_warmup_steps: 500
+
+train_dataloader:
+  _target_: torch.utils.data.DataLoader
+  dataset:
+    _target_: lerobot.LeRobotDataset
+    repo_id: lerobot/pusht
+    delta_timestamps:
+      _target_: rldp.utils.make_delta_timestamps
+      delta_indices_map:
+        "observation.state": [-1, 0]  # n_obs_steps
+        "observation.image": [-1, 0]  # n_obs_steps
+        "action": [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]  # horizon
+      fps: ${fps}
+
+  batch_size: 32
+  num_workers: 4
+  shuffle: true
+
+trainer:
+  _target_: lightning.Trainer
+  max_steps: 30_000
