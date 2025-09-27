@@ -1,3 +1,5 @@
+from collections import deque
+
 import torch
 from torch import nn
 
@@ -33,3 +35,25 @@ def get_dtype_from_parameters(module: nn.Module) -> torch.dtype:
     Note: assumes that all parameters have the same dtype.
     """
     return next(iter(module.parameters())).dtype
+
+
+def populate_queues(
+    queues: dict[str, deque],
+    batch: dict[str, torch.Tensor],
+    exclude_keys: list[str] | None = None,
+):
+    if exclude_keys is None:
+        exclude_keys = []
+    for key in batch:
+        # Ignore keys not in the queues already (leaving the responsibility to the caller to make sure the
+        # queues have the keys they want).
+        if key not in queues or key in exclude_keys:
+            continue
+        if len(queues[key]) != queues[key].maxlen:
+            # initialize by copying the first observation several times until the queue is full
+            while len(queues[key]) != queues[key].maxlen:
+                queues[key].append(batch[key])
+        else:
+            # add latest observation to the queue
+            queues[key].append(batch[key])
+    return queues

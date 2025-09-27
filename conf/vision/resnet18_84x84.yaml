@@ -1,0 +1,9 @@
+_target_: rldp.vision.RgbEncoder
+
+vision_backbone: "resnet18"
+pretrained_backbone_weights:
+image_shape: [3, 224, 224]
+spatial_softmax_num_keypoints: 32
+use_group_norm: true
+crop_shape: [84, 84]
+crop_is_random: true

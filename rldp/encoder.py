@@ -48,3 +48,7 @@ class ObservationEncoder(nn.Module):
 
         # Concatenate features then flatten to (B, global_cond_dim).
         return torch.cat(global_cond_feats, dim=-1).flatten(start_dim=1)
+
+    @property
+    def use_vision(self) -> bool:
+        return len(self.vision_encoders) > 0

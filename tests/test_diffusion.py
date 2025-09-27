@@ -92,14 +92,15 @@ def empty_global_cond(batch_size):
 # ===== Tests =====
 
 
-def test_create_noise_scheduler_with_config():
-    cfg = OmegaConf.load("conf/policy.yaml")
-    hydra.utils.instantiate(cfg.diffusion.noise_scheduler)
+def test_create_ddpm_noise_scheduler_with_config():
+    cfg = OmegaConf.load("conf/noise_scheduler/ddpm.yaml")
+    hydra.utils.instantiate(cfg)
 
 
-def test_create_diffusion_model_with_config():
-    cfg = OmegaConf.load("conf/policy.yaml")
-    hydra.utils.instantiate(cfg.diffusion)
+def test_create_diffusion_model_with_config(cfg_path):
+    with hydra.initialize(config_path=cfg_path, version_base=None):
+        cfg = hydra.compose(config_name="train")
+    hydra.utils.instantiate(cfg.policy.diffusion)
 
 
 def test_diffusion_model_compute_loss_forward(

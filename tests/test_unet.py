@@ -1,6 +1,6 @@
+import hydra
 import pytest
 from hydra.utils import instantiate
-from omegaconf import OmegaConf
 
 
 @pytest.fixture
@@ -18,6 +18,7 @@ def n_groups():
     return 2
 
 
-def test_create_unet_with_config():
-    cfg = OmegaConf.load("conf/policy.yaml")
-    instantiate(cfg.diffusion.backbone)
+def test_create_unet_with_config(cfg_path):
+    with hydra.initialize(config_path=cfg_path, version_base=None):
+        cfg = hydra.compose(config_name="train")
+    instantiate(cfg.policy.diffusion.backbone)

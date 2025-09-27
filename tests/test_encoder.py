@@ -10,8 +10,8 @@ from rldp.encoder import ObservationEncoder
 
 def test_create_encoder_with_config(cfg_path):
     with hydra.initialize(config_path=cfg_path, version_base=None):
-        cfg = hydra.compose(config_name="policy")
-        instantiate(cfg.encoder)
+        cfg = hydra.compose(config_name="train")
+        instantiate(cfg.policy.encoder)
 
 
 def test_forward_shared_encoder(batch):

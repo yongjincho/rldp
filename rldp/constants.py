@@ -1,3 +1,5 @@
 OBS_STATE = "observation.state"
+OBS_IMAGE = "observation.image"
 OBS_IMAGES = "observation.images"
 ACTION = "action"
+OBS_ENV_STATE = "observation.environment_state"

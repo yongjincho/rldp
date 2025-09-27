@@ -1,0 +1,76 @@
+defaults:
+  - vision: resnet18_84x84
+  - stats: lerobot_pusht
+  - noise_scheduler: ddpm
+  - _self_
+
+# Inputs / output structure.
+n_obs_steps: 2
+n_action_steps: 8
+image_shape: [3, 96, 96]
+action_dim: 14
+
+policy:
+  _target_: rldp.policy.DiffusionPolicy
+
+  n_obs_steps: ${n_obs_steps}
+  n_action_steps: ${n_action_steps}
+  use_env_state: false
+
+  normalizer:
+    _target_: rldp.normalizer.BatchNormalizer
+    normalizers:
+      "observation.state":
+        _target_: hydra.utils.get_class
+        path: rldp.normalizer.MinMaxNormalizer
+      "observation.image":
+        _target_: hydra.utils.get_class
+        path: rldp.normalizer.MeanStdNormalizer
+      action:
+        _target_: hydra.utils.get_class
+        path: rldp.normalizer.MinMaxNormalizer
+    stats: ${stats}
+
+  encoder:
+    _target_: rldp.encoder.ObservationEncoder
+    vision_encoders:
+      - ${vision}
+      - ${vision}
+      - ${vision}
+
+  diffusion:
+    _target_: rldp.diffusion.DiffusionModel
+
+    backbone:
+      _target_: rldp.unet.ConditionalUnet1d
+
+      action_dim: ${action_dim}
+      global_cond_dim: 128
+      down_dims: [512, 1024, 2048]
+      diffusion_step_embed_dim: 128
+
+      kernel_size: 5
+      n_groups: 8
+      use_film_scale_modulation: true
+
+    noise_scheduler: ${noise_scheduler}
+
+    horizon: 16
+    action_dim: ${action_dim}
+    num_inference_steps: null
+    prediction_type: "epsilon"
+
+# Training presets
+optimizer:
+  _target_: torch.optim.Adam
+  lr: 1e-4
+  betas: [0.95, 0.999]
+  eps: 1e-8
+  weight_decay: 1e-6
+
+scheduler:
+  _target_: diffusers.optimization.get_scheduler
+  name: "cosine"
+  num_training_steps: 1000
+  optimizer: ${optimizer}
+  warmup_steps: 500
