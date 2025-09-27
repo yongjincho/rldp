@@ -2,6 +2,7 @@ _target_: rldp.policy.DiffusionPolicy
 
 defaults:
   - vision: resnet18_pretrained
+  - stats: lerobot_pusht
   - _self_
 
 # Inputs / output structure.
@@ -9,6 +10,23 @@ n_obs_steps: 2
 horizon: 16
 n_action_steps: 8
 action_dim: 14
+
+use_images: true
+use_env_state: false
+
+normalizer:
+  _target_: rldp.normalize.BatchNormalizer
+  normalizers:
+    "observation.state":
+      _target_: hydra.utils.get_class
+      path: rldp.normalize.MinMaxNormalizer
+    "observation.image":
+      _target_: hydra.utils.get_class
+      path: rldp.normalize.MeanStdNormalizer
+    action:
+      _target_: hydra.utils.get_class
+      path: rldp.normalize.MinMaxNormalizer
+  stats: ${stats}
 
 encoder:
   _target_: rldp.encoder.ObservationEncoder
