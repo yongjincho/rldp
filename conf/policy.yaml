@@ -8,6 +8,7 @@ defaults:
 n_obs_steps: 2
 horizon: 16
 n_action_steps: 8
+action_dim: 14
 
 encoder:
   _target_: rldp.encoder.ObservationEncoder
@@ -17,12 +18,12 @@ encoder:
     - ${vision}
 
 diffusion:
-  _target_: rldp.policy.DiffusionModel
+  _target_: rldp.diffusion.DiffusionModel
 
   backbone:
     _target_: rldp.unet.ConditionalUnet1d
 
-    action_dim: 14
+    action_dim: ${action_dim}
     global_cond_dim: 128
     down_dims: [512, 1024, 2048]
     diffusion_step_embed_dim: 128
@@ -42,7 +43,9 @@ diffusion:
     clip_sample_range: 1.0
 
   horizon: ${horizon}
+  action_dim: ${action_dim}
   num_inference_steps: null
+  prediction_type: "epsilon"
 
 # Loss computation
 do_mask_loss_for_padding: false
