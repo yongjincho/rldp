@@ -39,8 +39,10 @@ def pretrained_rgb_encoder(image_shape, spatial_softmax_num_keypoints):
     )
 
 
-def test_create_resnet18_pretrained_with_config():
+def test_create_resnet18_pretrained_with_config(image_shape):
     cfg = OmegaConf.load("conf/vision/resnet18_pretrained.yaml")
+    # Manually resolve the image_shape interpolation
+    cfg.image_shape = image_shape
     instantiate(cfg)
 
 
