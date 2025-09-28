@@ -6,9 +6,13 @@ defaults:
 
 # Inputs / output structure.
 n_obs_steps: 2
-n_action_steps: 8
+state_dim: 2
 image_shape: [3, 96, 96]
+
+n_action_steps: 8
 action_dim: 2
+
+# required for calculating the delta timestamps
 fps: 10
 
 policy:
@@ -36,8 +40,10 @@ policy:
 
   encoder:
     _target_: rldp.encoder.ObservationEncoder
+    state_dim: ${state_dim}
     vision_encoders:
       - ${vision}
+    n_obs_steps: ${n_obs_steps}
 
   diffusion:
     _target_: rldp.diffusion.DiffusionModel
@@ -46,9 +52,8 @@ policy:
       _target_: rldp.unet.ConditionalUnet1d
 
       action_dim: ${action_dim}
-      global_cond_dim: 132  # (state_dim + vision.feature_dim) * n_obs_steps
       down_dims: [512, 1024, 2048]
-      diffusion_step_embed_dim: 128
+      step_embed_dim: 128
 
       kernel_size: 5
       n_groups: 8

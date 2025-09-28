@@ -13,7 +13,18 @@ class LitModel(L.LightningModule):
     def __init__(self, cfg: DictConfig):
         super().__init__()
         self.cfg = cfg
-        self.policy: DiffusionPolicy = instantiate(cfg.policy)
+        encoder = instantiate(cfg.policy.encoder)
+        backbone = instantiate(
+            cfg.policy.diffusion.backbone,
+            global_cond_dim=encoder.feature_dim,
+        )
+        diffusion = instantiate(
+            cfg.policy.diffusion,
+            backbone=backbone,
+        )
+        self.policy: DiffusionPolicy = instantiate(
+            cfg.policy, encoder=encoder, diffusion=diffusion
+        )
 
     def training_step(self, batch: dict[str, Tensor], batch_idx: int) -> Tensor:
         loss, _ = self.policy.compute_loss(batch)

@@ -129,24 +129,24 @@ class ConditionalUnet1d(nn.Module):
         self,
         action_dim: int,
         down_dims: list[int],
-        diffusion_step_embed_dim: int,
+        step_embed_dim: int,
+        global_cond_dim: int,
         kernel_size: int,
         n_groups: int,
         use_film_scale_modulation: bool,
-        global_cond_dim: int,
     ):
         super().__init__()
 
         # Encoder for the diffusion timestep.
-        self.diffusion_step_encoder = nn.Sequential(
-            SinusoidalPosEmb(diffusion_step_embed_dim),
-            nn.Linear(diffusion_step_embed_dim, diffusion_step_embed_dim * 4),
+        self.step_encoder = nn.Sequential(
+            SinusoidalPosEmb(step_embed_dim),
+            nn.Linear(step_embed_dim, step_embed_dim * 4),
             nn.Mish(),
-            nn.Linear(diffusion_step_embed_dim * 4, diffusion_step_embed_dim),
+            nn.Linear(step_embed_dim * 4, step_embed_dim),
         )
 
         # The FiLM conditioning dimension.
-        cond_dim = diffusion_step_embed_dim + global_cond_dim
+        cond_dim = step_embed_dim + global_cond_dim
 
         # In channels / out channels for each downsampling block in the Unet's encoder. For the decoder, we
         # just reverse these.
@@ -235,7 +235,7 @@ class ConditionalUnet1d(nn.Module):
         # For 1D convolutions we'll need feature dimension first.
         x = einops.rearrange(x, "b t d -> b d t")
 
-        timesteps_embed = self.diffusion_step_encoder(timestep)
+        timesteps_embed = self.step_encoder(timestep)
 
         # If there is a global conditioning feature, concatenate it to the timestep embedding.
         if global_cond is not None:
