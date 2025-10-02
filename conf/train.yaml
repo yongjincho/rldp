@@ -98,6 +98,7 @@ train_dataloader:
   batch_size: 32
   num_workers: 4
   shuffle: true
+  persistent_workers: true
 
 trainer:
   _target_: lightning.Trainer
