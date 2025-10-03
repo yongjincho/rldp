@@ -49,13 +49,7 @@ class DiffusionPolicy(nn.Module):
         n_obs_steps: int,
         n_action_steps: int,
         use_env_state: bool = False,
-        dataset_stats: dict[str, dict[str, Tensor]] | None = None,
     ):
-        """
-        Args:
-            dataset_stats: Dataset statistics to be used for normalization. If not passed here, it is expected
-                that they will be passed with a call to `load_state_dict` before the policy is used.
-        """
         super().__init__()
 
         self.n_obs_steps = n_obs_steps
@@ -164,10 +158,9 @@ class DiffusionPolicy(nn.Module):
         return loss, None
 
     def _stack_images(self, batch: dict[str, Tensor]) -> dict[str, Tensor]:
-        if self.encoder.use_vision:
-            # shallow copy so that adding a key doesn't modify the original
-            batch = dict(batch)
-            batch[OBS_IMAGES] = torch.stack(
-                [batch[key] for key in batch if key.startswith(OBS_IMAGE)], dim=-4
-            )
+        # shallow copy so that adding a key doesn't modify the original
+        batch = dict(batch)
+        images = [batch[key] for key in batch if key.startswith(OBS_IMAGE)]
+        if images:
+            batch[OBS_IMAGES] = torch.stack(images, dim=-4)
         return batch

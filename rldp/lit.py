@@ -5,6 +5,7 @@ from torch import Tensor
 from torch.optim.lr_scheduler import LRScheduler
 from torch.optim.optimizer import Optimizer
 from torch.utils.data import DataLoader
+from lightning.pytorch.utilities.types import OptimizerLRScheduler
 
 from rldp.policy import DiffusionPolicy
 
@@ -31,12 +32,19 @@ class LitModel(L.LightningModule):
         self.log("loss", loss)
         return loss
 
-    def configure_optimizers(self) -> tuple[list[Optimizer], list[LRScheduler]]:
+    def configure_optimizers(self) -> OptimizerLRScheduler:
         optimizer = instantiate(
             self.cfg.optimizer, params=self.policy.get_optim_params()
         )
         scheduler = instantiate(self.cfg.scheduler, optimizer=optimizer)
-        return [optimizer], [scheduler]
+        return {
+            "optimizer": optimizer,
+            "lr_scheduler": {
+                "scheduler": scheduler,
+                "interval": "step",
+                "frequency": 1,
+            },
+        }
 
 
 class LitData(L.LightningDataModule):

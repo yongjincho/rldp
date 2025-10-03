@@ -1,6 +1,7 @@
 import torch
 import torch.nn.functional as F
 from torch import Tensor, nn
+from diffusers import DDPMScheduler, DDIMScheduler
 
 from rldp.utils import get_device_from_parameters, get_dtype_from_parameters
 
@@ -9,7 +10,7 @@ class DiffusionModel(nn.Module):
     def __init__(
         self,
         backbone: nn.Module,
-        noise_scheduler,
+        noise_scheduler: DDPMScheduler | DDIMScheduler,
         horizon: int,
         action_dim: int,
         prediction_type: str = "epsilon",
@@ -69,19 +70,6 @@ class DiffusionModel(nn.Module):
         global_cond: Tensor | None = None,
         mask: Tensor | None = None,
     ) -> Tensor:
-        """
-        This function expects `batch` to have (at least):
-        {
-            "observation.state": (B, n_obs_steps, state_dim)
-
-            "observation.images": (B, n_obs_steps, num_cameras, C, H, W)
-                AND/OR
-            "observation.environment_state": (B, n_obs_steps, environment_dim)
-
-            "action": (B, horizon, action_dim)
-            "action_is_pad": (B, horizon)
-        }
-        """
         # Sample noise to add to the trajectory.
         eps = torch.randn(trajectory.shape, device=trajectory.device)
         # Sample a random noising timestep for each item in the batch.
