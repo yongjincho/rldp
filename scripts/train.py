@@ -2,6 +2,7 @@ import hydra
 import lightning as L
 from hydra.utils import instantiate
 from lightning.pytorch.loggers import Logger
+from lightning import seed_everything
 from omegaconf import DictConfig, OmegaConf
 
 from rldp.lit import LitData, LitModel
@@ -14,6 +15,7 @@ def log_hydra_config(cfg: DictConfig, logger: Logger):
 
 @hydra.main(config_path="../conf", config_name="train", version_base=None)
 def train(cfg: DictConfig):
+    seed_everything(cfg.seed, workers=True)
     model = LitModel(cfg)
     data = LitData(cfg)
     trainer: L.Trainer = instantiate(cfg.trainer)
